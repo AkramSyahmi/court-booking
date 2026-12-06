@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Admin\AdminBookingController;
 use App\Http\Controllers\Admin\CourtController;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\BookingController;
@@ -27,12 +28,12 @@ Route::middleware(['auth'])->group(function () {
     Route::get('/my-bookings', [BookingController::class, 'myBookings']);              // player's own bookings
     Route::post('/bookings/{id}/cancel', [BookingController::class, 'cancel']);        // player cancels a booking
 
-    // TEMPORARY placeholder page so admin login can be tested (replaced in Task 10)
-    Route::get('/admin/bookings', function () {
-        return view('coming-soon');
-    });
-
     // ----- Admin pages -----
+
+    // Counter view: a day's bookings, check in, cancel
+    Route::get('/admin/bookings', [AdminBookingController::class, 'index']);
+    Route::post('/admin/bookings/{id}/checkin', [AdminBookingController::class, 'checkIn']);
+    Route::post('/admin/bookings/{id}/cancel', [AdminBookingController::class, 'cancel']);
 
     // Courts CRUD: Route::resource makes the index, store, edit, update and destroy routes (deck 4.1).
     // 'create' and 'show' are not needed: the Add form is a modal on the index page.
