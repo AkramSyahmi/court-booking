@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\Admin\CourtController;
 use App\Http\Controllers\AuthController;
+use App\Http\Controllers\BookingController;
 use Illuminate\Support\Facades\Route;
 
 // Home page: sends the user to login, or to their own page if already logged in
@@ -20,10 +21,11 @@ Route::middleware(['guest'])->group(function () {
 Route::middleware(['auth'])->group(function () {
     Route::post('/logout', [AuthController::class, 'logout']);
 
-    // TEMPORARY placeholder pages so login can be tested (replaced in Task 8 and Task 10)
-    Route::get('/book', function () {
-        return view('coming-soon');
-    });
+    // ----- Player pages -----
+    Route::get('/book', [BookingController::class, 'index']);          // Book Court grid
+    Route::post('/bookings', [BookingController::class, 'store']);     // save a booking
+
+    // TEMPORARY placeholder page so admin login can be tested (replaced in Task 10)
     Route::get('/admin/bookings', function () {
         return view('coming-soon');
     });
