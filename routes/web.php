@@ -1,7 +1,21 @@
 <?php
 
+use App\Http\Controllers\AuthController;
 use Illuminate\Support\Facades\Route;
 
-Route::get('/', function () {
-    return view('welcome');
+// Home page: sends the user to login, or to their own page if already logged in
+Route::get('/', [AuthController::class, 'home']);
+
+// Pages for people who are NOT logged in (guest middleware)
+Route::middleware(['guest'])->group(function () {
+    // ->name('login') is needed: Laravel sends guests to the route named 'login'
+    Route::get('/login', [AuthController::class, 'showLogin'])->name('login');
+    Route::post('/login', [AuthController::class, 'login']);
+    Route::get('/register', [AuthController::class, 'showRegister'])->name('register');
+    Route::post('/register', [AuthController::class, 'register']);
+});
+
+// Pages for people who ARE logged in (auth middleware, deck 4.1)
+Route::middleware(['auth'])->group(function () {
+    Route::post('/logout', [AuthController::class, 'logout']);
 });
