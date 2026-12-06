@@ -6,6 +6,7 @@ use App\Models\Booking;
 use App\Models\Court;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\DB;
 
 // Player pages: Book Court (the cinema-style grid) and saving a booking
 class BookingController extends Controller
@@ -147,5 +148,63 @@ class BookingController extends Controller
 
         return redirect('/book?date=' . $request->booking_date)
             ->with('success', 'Booking confirmed: ' . $court->name . ', ' . $niceDate . ', ' . $niceTime . '. Check in at the counter by ' . $deadline . '.');
+    }
+
+    // Show the logged-in player's own bookings, newest first
+    public function myBookings()
+    {
+        if (auth()->user()->role != 'player') {
+            return redirect('/admin/bookings');
+        }
+
+        // Update late bookings first, so the statuses shown are correct
+        Booking::markNoShows();
+
+        // Join bookings with courts to get the court name (join, deck 7.0)
+        $bookings = DB::table('bookings')
+            ->join('courts', 'courts.id', '=', 'bookings.court_id')
+            ->select('bookings.*', 'courts.name as court_name')
+            ->where('bookings.user_id', auth()->user()->id)
+            ->orderBy('bookings.booking_date', 'desc')
+            ->orderBy('bookings.start_time', 'desc')
+            ->get();
+
+        // Decide for each booking if the Cancel button should show:
+        // only "confirmed" bookings, and only before the check-in deadline
+        foreach ($bookings as $booking) {
+            $deadline = Booking::deadlineFor($booking->booking_date, $booking->start_time);
+            $booking->can_cancel = ($booking->status == 'confirmed' && now() < $deadline);
+        }
+
+        $user = auth()->user();
+
+        return view('player.my-bookings', compact('bookings', 'user'));
+    }
+
+    // The player cancels one of their own bookings
+    public function cancel($id)
+    {
+        if (auth()->user()->role != 'player') {
+            return redirect('/admin/bookings');
+        }
+
+        $booking = Booking::findOrFail($id);
+
+        // A player may only cancel their OWN booking
+        if ($booking->user_id != auth()->user()->id) {
+            abort(403);
+        }
+
+        // Only confirmed bookings, and only before the check-in deadline
+        $deadline = Booking::deadlineFor($booking->booking_date, $booking->start_time);
+        if ($booking->status != 'confirmed' || now() >= $deadline) {
+            return redirect('/my-bookings')->with('error', 'This booking can no longer be cancelled.');
+        }
+
+        // Cancelling frees the slot and does NOT count as a no-show
+        $booking->status = 'cancelled';
+        $booking->save();
+
+        return redirect('/my-bookings')->with('success', 'Booking cancelled.');
     }
 }

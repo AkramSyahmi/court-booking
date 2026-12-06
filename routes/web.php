@@ -24,6 +24,8 @@ Route::middleware(['auth'])->group(function () {
     // ----- Player pages -----
     Route::get('/book', [BookingController::class, 'index']);          // Book Court grid
     Route::post('/bookings', [BookingController::class, 'store']);     // save a booking
+    Route::get('/my-bookings', [BookingController::class, 'myBookings']);              // player's own bookings
+    Route::post('/bookings/{id}/cancel', [BookingController::class, 'cancel']);        // player cancels a booking
 
     // TEMPORARY placeholder page so admin login can be tested (replaced in Task 10)
     Route::get('/admin/bookings', function () {
