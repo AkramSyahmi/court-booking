@@ -18,4 +18,12 @@ Route::middleware(['guest'])->group(function () {
 // Pages for people who ARE logged in (auth middleware, deck 4.1)
 Route::middleware(['auth'])->group(function () {
     Route::post('/logout', [AuthController::class, 'logout']);
+
+    // TEMPORARY placeholder pages so login can be tested (replaced in Task 8 and Task 10)
+    Route::get('/book', function () {
+        return view('coming-soon');
+    });
+    Route::get('/admin/bookings', function () {
+        return view('coming-soon');
+    });
 });
