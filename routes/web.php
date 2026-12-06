@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Admin\CourtController;
 use App\Http\Controllers\AuthController;
 use Illuminate\Support\Facades\Route;
 
@@ -26,4 +27,10 @@ Route::middleware(['auth'])->group(function () {
     Route::get('/admin/bookings', function () {
         return view('coming-soon');
     });
+
+    // ----- Admin pages -----
+
+    // Courts CRUD: Route::resource makes the index, store, edit, update and destroy routes (deck 4.1).
+    // 'create' and 'show' are not needed: the Add form is a modal on the index page.
+    Route::resource('admin/courts', CourtController::class)->except(['create', 'show']);
 });
