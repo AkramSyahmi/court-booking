@@ -22,6 +22,10 @@ class User extends Authenticatable
         'name',
         'email',
         'password',
+        'phone',            // added for the booking system
+        'role',             // 'admin' or 'player'
+        'no_show_count',    // number of no-shows (resets to 0 when a ban starts)
+        'banned_until',     // date and time the booking ban ends
     ];
 
     /**
@@ -44,6 +48,8 @@ class User extends Authenticatable
         return [
             'email_verified_at' => 'datetime',
             'password' => 'hashed',
+            // Treat banned_until as a date, so we can compare it with now() and format it
+            'banned_until' => 'datetime',
         ];
     }
 }

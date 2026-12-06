@@ -17,6 +17,13 @@ return new class extends Migration
             $table->string('email')->unique();
             $table->timestamp('email_verified_at')->nullable();
             $table->string('password');
+
+            // Extra columns for the court booking system
+            $table->string('phone');                             // player's phone number
+            $table->string('role')->default('player');           // 'admin' or 'player'
+            $table->integer('no_show_count')->default(0);        // how many times the player did not show up
+            $table->dateTime('banned_until')->nullable();        // empty = not banned, otherwise banned until this date
+
             $table->rememberToken();
             $table->timestamps();
         });
